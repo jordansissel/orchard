@@ -68,7 +68,7 @@ class base {
 			file $known_hosts {
 				owner => "jls",
 				state => "exists",
-				#Depend => File["${home}.ssh/"],
+				Depend => File["${home}.ssh/"],
 			}
 
 			line "ssh-ca in ~jls/.ssh/known_hosts" {
