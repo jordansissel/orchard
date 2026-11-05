@@ -253,6 +253,8 @@ class mgmt_service {
 		state => "",
 		safe => false,
 	})
+
+	Svc["mgmt"] -> Noop["complete"]
 }
 
 class purpose {
