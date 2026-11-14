@@ -61,7 +61,7 @@ if $hostname == "coffee.local" or $hostname == "eclair.local" {
 		if $h->value == "MXL1052R6X" {
 			exec "install shorewall-nft" {
 				cmd => "dnf",
-				args => [ "install", "-y", "https://github.com/sol1/shorewall-nft/releases/download/v0.3.9/shorewall-nft-0.3.9-1.fc42.noarch.rpm" ],
+				args => ["install", "-y", "https://github.com/sol1/shorewall-nft/releases/download/v0.3.9/shorewall-nft-0.3.9-1.fc42.noarch.rpm"],
 				nifcmd => "rpm -q shorewall-nft",
 
 				Meta:retry => 5,
