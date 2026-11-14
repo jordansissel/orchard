@@ -177,21 +177,20 @@ class nukem($mac, $http_server) {
 		any => "no",
 	}
 
-
 	Http:Server:Flag[$flag].value -> Value[$name].any
 
 	$nuke = value.get_str($name)->value == "yes"
 
 	#Http:Server:Flag[$flag].value -> Kv["nuke/${mac}"].value
 	#if $nuke {
-		#kv "nuke/${mac}" {
-			#mapped => false,
-			#value => "yes",
-		#}
+	#kv "nuke/${mac}" {
+	#mapped => false,
+	#value => "yes",
+	#}
 	#} else {
-		#kv "nuke/${mac}" {
-			#mapped => false,
-		#}
+	#kv "nuke/${mac}" {
+	#mapped => false,
+	#}
 	#}
 
 	kv "nuke/${mac}" {
@@ -387,33 +386,34 @@ class clear {
 	# And if there's any nuke entries for this machine, we should clear them.
 	$nexus = world.schedule("nexus")
 
-  print "nuke: nexus list" {
-    msg => fmt.printf("Nexus: %v", $nexus),
-    Meta:autogroup => false,
-  }
+	print "nuke: nexus list" {
+		msg => fmt.printf("Nexus: %v", $nexus),
+		Meta:autogroup => false,
+	}
 
 	if len($nexus) > 0 {
-    exit "completing cloud-init" {
-      Depend => Noop["complete"],
-    }
+		exit "completing cloud-init" {
+			Depend => Noop["complete"],
+		}
 
 		for $i, $mac in net.macs() {
 			$key = "nuke/${mac}"
 
 			#kv [$key] {
-				#mapped => false,
-				#Before => Exit["completing cloud-init"],
-				#Depend => Noop["complete"],
+			#mapped => false,
+			#Before => Exit["completing cloud-init"],
+			#Depend => Noop["complete"],
 			#}
 
 			# We have to use curl/http to clear the nuke flag because
 			# the flag is controlled by a http:server:flag
 
-			exec "clear nuke flag" {
+			exec "clear nuke flag (MAC ${mac})" {
 				cmd => "curl",
 				#args => [ "-s", "-X", "POST", "-d", "nuke=no", "http://" + $nexus[0] + ":29145/nuke/${mac}" ],
-				args => [ "-s", "-X", "POST", "-d", "nuke=no", "http://" + "192.168.12.86" + ":29145/nuke/${mac}" ],
+				args => ["-s", "-X", "POST", "-d", "nuke=no", "http://" + "192.168.12.86" + ":29145/nuke/${mac}"],
 				Before => Exit["completing cloud-init"],
+				Depend => Noop["complete"],
 			}
 		}
 	}
