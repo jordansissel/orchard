@@ -17,6 +17,6 @@
   },
   "runcmd": [
     "mgmt --version",
-    "systemd-run -u mgmt --system --wait --property 'StandardOutput=journal+console' mgmt run empty --no-autoedges --seeds http://192.168.12.86:2379"
+    "systemd-run -u mgmt-cloudinit --system --wait --property 'StandardOutput=journal+console' mgmt run empty --no-autoedges --seeds http://192.168.12.86:2379"
   ]
 }
