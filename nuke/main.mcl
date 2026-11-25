@@ -199,15 +199,15 @@ class nukem($mac, $http_server) {
 	}
 
 	$nbp = if $nuke {
-		"tftp://192.168.12.86/shim.efi"
+		"tftp://192.168.12.147/shim.efi"
 	} else {
 		# Serving a nonexistant file as NBP allows netbooting to proceed faster
 		# Otherwise, PXE boot will hang for a long time.
 		# At least, it does on HP Prodesk 600 G6 machines.
-		"tftp://192.168.12.86/no-such-file"
+		"tftp://192.168.12.147/no-such-file"
 	}
 
-	$ipxe = "http://192.168.12.86:29145/installer/autoexec.ipxe"
+	$ipxe = "http://192.168.12.147:29145/installer/autoexec.ipxe"
 
 	include cache.contents($http_server, "/nuke/${mac}", if $nuke { "yes" } else { "no" })
 
@@ -246,7 +246,7 @@ class with_ipxe {
 
 class with_ipxe_old {
 	$ipxe_tmp = local.vardir("nuke-prep/") + "ipxe.efi"
-	$dl = "192.168.12.86"
+	$dl = "192.168.12.147"
 
 	#http:client [ $ipxe_tmp ] {
 	#url => "http://${dl}:29145/installer/ipxe-x86_64.efi",
@@ -309,7 +309,7 @@ class with_ipxe_old {
 
 class with_kexec {
 	#$dl = strings.trim_space(os.system("getent hosts mgmt.local | awk '{print $1}'"))
-	$dl = "192.168.12.86"
+	$dl = "192.168.12.147"
 
 	include pkg.install(["avahi-tools", "kexec-tools"])
 
@@ -411,7 +411,7 @@ class clear {
 			exec "clear nuke flag (MAC ${mac})" {
 				cmd => "curl",
 				#args => [ "-s", "-X", "POST", "-d", "nuke=no", "http://" + $nexus[0] + ":29145/nuke/${mac}" ],
-				args => ["-s", "-X", "POST", "-d", "nuke=no", "http://" + "192.168.12.86" + ":29145/nuke/${mac}"],
+				args => ["-s", "-X", "POST", "-d", "nuke=no", "http://" + "192.168.12.147" + ":29145/nuke/${mac}"],
 				Before => Exit["completing cloud-init"],
 				Depend => Noop["complete"],
 			}

@@ -14,7 +14,7 @@ fi
 
 echo "Disk: $disk" > /PRE_PIVOT
 
-url=http://192.168.12.86:29145/fedora/linux/releases/44/Cloud/x86_64/images/Fedora-Cloud-Base-AmazonEC2-44-1.7.x86_64.raw.xz
+url=http://192.168.12.147:29145/fedora/linux/releases/44/Cloud/x86_64/images/Fedora-Cloud-Base-AmazonEC2-44-1.7.x86_64.raw.xz
 curl --retry 10 -q "$url" | xz -dc > "/dev/${disk}"
 
 # fedora cloud images use partition 3 for the main filessystem
@@ -39,8 +39,8 @@ mount -o ro $partition /mnt
 kernel="$(ls -t /mnt/boot/vmlinuz* | sed -ne 1p)"
 version="${kernel#*vmlinuz-}"
 
-#kexec --initrd "/mnt/boot/initramfs-$version.img" --append "root=${partition} rootflags=subvol=root console=tty1 console=ttyS0,115200n8 ds=nocloud;s=http://192.168.12.86:29145/installer/cloud-init/" "$kernel" 
+#kexec --initrd "/mnt/boot/initramfs-$version.img" --append "root=${partition} rootflags=subvol=root console=tty1 console=ttyS0,115200n8 ds=nocloud;s=http://192.168.12.147:29145/installer/cloud-init/" "$kernel" 
 
 # Use '--exec' now to skip systemd's shutdown process as it is not needed.
-kexec --load --initrd "/mnt/boot/initramfs-$version.img" --append "root=${partition} rootflags=subvol=root console=tty1 ds=nocloud;s=http://192.168.12.86:29145/installer/cloud-init/" "$kernel" 
+kexec --load --initrd "/mnt/boot/initramfs-$version.img" --append "root=${partition} rootflags=subvol=root console=tty1 ds=nocloud;s=http://192.168.12.147:29145/installer/cloud-init/" "$kernel" 
 kexec --exec
