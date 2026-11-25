@@ -48,7 +48,6 @@ class caching_proxy($address) {
 		$backend = $params->backend
 
 		# optional
-		#$sub = $params->sub <|> ""
 		$sub = $params->sub <|> ""
 
 		$name = "${address} ${path}"
@@ -65,9 +64,16 @@ class caching_proxy($address) {
 			#
 			# the 'freshpath' won't exist unless http:server:proxy has been used to cache the file
 			# so, http:client should only be configured to freshen it if the file exists.
-			if os.file_exists("${path}${freshpath}") {
-				http:client "${path}${freshpath}" {
-					url => "${backend}${freshpath}",
+			$local = "${cache}${freshpath}"
+			$url = "${backend}${path}${freshpath}"
+
+			#print "freshen check: ${url}" {
+				#msg => fmt.printf("Exists(%t) %s", os.file_exists($local), $local),
+				#Meta:autogroup => false,
+			#}
+			if os.file_exists($local) {
+				http:client [$local] {
+					url => $url,
 
 					mtime_check => true,
 
@@ -97,14 +103,15 @@ class caching_proxy($address) {
 		state => "exists",
 	}
 
-	# The odu.edu mirror had an empty repodata directory as of 2026-08-13... Use another for now.
+	# The odu.edu mirror had an empty repodata directory as of 2026-08-13... 
+	# Use another for now.
 	include proxy(struct{
 		path => "/fedora/",
 		backend => "https://mirror.cs.odu.edu/",
-		freshen => iter.flatten(iter.map(iter.range(40, 44), func($version) {
+		freshen => iter.flatten(iter.map(iter.range(40, 46), func($version) {
 			[
-				fmt.printf("fedora/linux/releases/%d/Everything/x86_64/os/repodata/repomd.xml", $version),
-				fmt.printf("fedora/linux/updates/%d/Everything/x86_64/repodata/repomd.xml", $version),
+				fmt.printf("linux/releases/%d/Everything/x86_64/os/repodata/repomd.xml", $version),
+				fmt.printf("linux/updates/%d/Everything/x86_64/repodata/repomd.xml", $version),
 			]
 		})),
 	})
