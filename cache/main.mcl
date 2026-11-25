@@ -182,38 +182,3 @@ class guest_exports {
 		Meta:hidden => true,
 	}
 }
-
-#class ssh_signer  {
-#kv "hotdesk.host" {
-#mapped => false,
-#value => $hostname,
-#}
-#
-#for $i, $keytype in [ "ed25519", "rsa", "ecdsa" ] {
-#$ssh_pubs = iter.filter(
-#collect.res("value"),
-#func($st) {
-#$st->name == fmt.printf("ssh_host_pub-%s", $keytype)
-#}
-#)
-#
-#for $i, $st in $ssh_pubs {
-#collect value $st { }
-#Value[
-#}
-#
-#}
-
-#include hotdesk("fedora-44-kde", struct { distro => "fedora", release => "44", option => "kde" })
-#include hotdesk("fedora-44-gnome", struct { distro => "fedora", release => "44", option => "gnome" })
-#include hotdesk("fedora-44-cosmic", struct { distro => "fedora", release => "44", option => "cosmic" })
-
-#include hotdesk("arch-gnome", struct { distro => "arch", release => "", option => "gnome" })
-#include hotdesk("arch-kde", struct { distro => "arch", release => "", option => "kde" })
-#include hotdesk("arch-niri", struct { distro => "arch", release => "", option => "niri" })
-
-#include hotdesk("debian-trixie-kde", struct { distro => "debian", release => "trixie", option => "kde" })
-#include hotdesk("debian-trixie-gnome", struct { distro => "debian", release => "trixie", option => "gnome" })
-
-#include hotdesk("ubuntu-resolute-kde", struct { distro => "ubuntu", release => "resolute", option => "kde" })
-#include hotdesk("ubuntu-resolute-gnome", struct { distro => "ubuntu", release => "resolute", option => "gnome" })
