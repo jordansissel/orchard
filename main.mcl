@@ -30,7 +30,7 @@ if $hostname == "coffee.local" or $hostname == "eclair.local" {
 	include node.purpose
 
 	$h = value.get_str("hostname")
-	if $h->ready {
+	if $h->exists {
 		include hotdesk.base
 		if $h->value == "MXL1342Y3T" {
 			include hotdesk.desktop("kde")

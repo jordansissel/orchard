@@ -446,7 +446,7 @@ class cloud_init {
 
 	# External interface:
 	# $ready is true if we have a status to report
-	$ready = $cloud_init->ready
+	$ready = $cloud_init->exists
 
 	# $running is true if cloud-init is currently running.
 	$running = strings.trim_space($cloud_init->value) == "status: running"

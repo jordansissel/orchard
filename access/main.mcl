@@ -175,7 +175,7 @@ class ca_elected {
 	$ssh_ca_dir = local.vardir("ssh-ca/")
 	$ssh_ca = $ssh_ca_dir + "ca.key"
 
-	if $passphrase->ready {
+	if $passphrase->exists {
 		exec "create ssh certificate authority" {
 			cmd => "ssh-keygen",
 			args => ["-f", $ssh_ca, "-C", "The Orchard", "-N", $passphrase->value],
