@@ -185,14 +185,14 @@ class nexus_elected {
 		include nexus_advertisement
 		include access.base
 		include nuke.service($address)
+
+		firewalld "mgmt-http-cache" {
+			ports => ["29145/tcp"],
+			state => "exists",
+		}
 	}
 
 	include access.ca
-
-	firewalld "mgmt-http-cache" {
-		ports => ["29145/tcp"],
-		state => "exists",
-	}
 
 	$address = if $is_macos {
 		"127.0.0.1:29145"
