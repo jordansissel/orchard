@@ -63,21 +63,10 @@ class register {
 			value => $serial,
 		}
 
-		# the hostname resource doesn't seem to change $hostname 
-		# during an mgmt run... so ... a workaround?
-		value "hostname" {
-			any => $serial,
-		}
 	} else {
 		panic($name == "", "Missing both product serial and product name from dmi table")
 
 		hostname [$name] {}
-
-		# the hostname resource doesn't seem to change $hostname 
-		# during an mgmt run... so ... a workaround?
-		value "hostname" {
-			any => $name,
-		}
 	}
 
 	if os.file_exists("/etc/machine-id") {

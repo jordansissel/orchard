@@ -6,20 +6,22 @@ import "hotdesk/"
 import "strings"
 import "value"
 import "os"
+import "sys"
 
 #import "moodle.mcl" as moodle
 
 $is_macos = os.file_exists("/Applications")
 
-if $hostname != "eclair.local" {
+if sys.hostname() != "eclair.local" {
 	include node.register
 	include node.monitor
-	if $hostname != "coffee.local" {
+	if sys.hostname() != "coffee.local" {
 		include node.basics
 	}
 }
 
-if $hostname == "coffee.local" or $hostname == "eclair.local" {
+$h = sys.hostname()
+if $h in ["coffee.local", "eclair.local", "YPH2FM4C07"] {
 	include hud.server
 	include node.nexus
 
@@ -29,48 +31,42 @@ if $hostname == "coffee.local" or $hostname == "eclair.local" {
 	include node.mgmt
 	include node.purpose
 
-	$h = value.get_str("hostname")
-	if $h->exists {
-		include hotdesk.base
-		if $h->value == "MXL1342Y3T" {
-			include hotdesk.desktop("kde")
+	include hotdesk.base
+	if $h == "MXL1342Y3T" {
+		include hotdesk.desktop("kde")
+	}
+	if $h == "MXL20846M2" {
+		include hotdesk.desktop("cosmic")
+
+		exec "lol hp_bioscfg" {
+			cmd => "sh",
+			args => ["-c", "echo whatever > '/sys/class/firmware-attributes/hp-bioscfg/authentication/Setup Password/current_password'"],
 		}
-		if $h->value == "MXL20846M2" {
-			include hotdesk.desktop("cosmic")
 
-			exec "lol hp_bioscfg" {
-				cmd => "sh",
-				args => ["-c", "echo whatever > '/sys/class/firmware-attributes/hp-bioscfg/authentication/Setup Password/current_password'"],
-			}
-
-			# XXX: Make this work on hp_bioscfg? I don't know how to make it work.
-			# It seems like the system has to echo the bios password to enable it?
-			fwattr "Startup Delay (sec.)" {
-				driver => "hp_bioscfg",
-				value => "5",
-				Depend => Exec["lol hp_bioscfg"],
-			}
-
-			fwattr "Audio Alerts During Boot" {
-				driver => "hp_bioscfg",
-				value => "Enable",
-				Depend => Exec["lol hp_bioscfg"],
-			}
-
+		# XXX: Make this work on hp_bioscfg? I don't know how to make it work.
+		# It seems like the system has to echo the bios password to enable it?
+		fwattr "Startup Delay (sec.)" {
+			driver => "hp_bioscfg",
+			value => "5",
+			Depend => Exec["lol hp_bioscfg"],
 		}
-		if $h->value == "MXL1052R6X" {
-			exec "install shorewall-nft" {
-				cmd => "dnf",
-				args => ["install", "-y", "https://github.com/sol1/shorewall-nft/releases/download/v0.3.9/shorewall-nft-0.3.9-1.fc42.noarch.rpm"],
-				nifcmd => "rpm -q shorewall-nft",
 
-				Meta:retry => 5,
-				Meta:delay => 1000,
-			}
+		fwattr "Audio Alerts During Boot" {
+			driver => "hp_bioscfg",
+			value => "Enable",
+			Depend => Exec["lol hp_bioscfg"],
 		}
-		#if $h->value == "moodle" {
-		#include moodle.moodle
-		#}
+
+	}
+	if $h == "MXL1052R6X" {
+		exec "install shorewall-nft" {
+			cmd => "dnf",
+			args => ["install", "-y", "https://github.com/sol1/shorewall-nft/releases/download/v0.3.9/shorewall-nft-0.3.9-1.fc42.noarch.rpm"],
+			nifcmd => "rpm -q shorewall-nft",
+
+			Meta:retry => 5,
+			Meta:delay => 1000,
+		}
 	}
 }
 
