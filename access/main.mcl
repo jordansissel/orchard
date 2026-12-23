@@ -124,6 +124,7 @@ class ssh {
 				Depend => Pkg["openssh-server"],
 			}
 
+			$key = "/etc/ssh/ssh_host_${keytype}_key"
 			$cert = "/etc/ssh/ssh_host_${keytype}_key.cert"
 
 			$cert_file = iter.filter(
@@ -138,7 +139,7 @@ class ssh {
 			}
 
 			file "/etc/ssh/sshd_config.d/99-certificate-${keytype}.conf" {
-				content => "HostCertificate ${cert}\n",
+				content => "HostKey ${key}\nHostCertificate ${cert}\n",
 				state => "exists",
 				Notify => Svc["sshd"],
 				Depend => Pkg["openssh-server"],
